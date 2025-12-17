@@ -1,0 +1,119 @@
+CHOREGENIUS - TECH LEAD KEY DECISIONS
+=====================================
+
+Project: ChoreGenius - Mobile-first chore management with fairness engine
+Tech Lead: Alex
+
+STACK SUMMARY
+-------------
+Mobile: React Native + Expo (managed), WatermelonDB, Zustand + React Query
+API: Fastify + Drizzle ORM + PostgreSQL
+Auth: Clerk
+Storage: Cloudflare R2
+Notifications: Expo Push Service
+Monorepo: pnpm workspaces + Turborepo
+
+KEY ARCHITECTURAL DECISIONS
+---------------------------
+
+1. REACT NATIVE + EXPO over Flutter/Native
+   - Cross-platform single codebase
+   - Expo handles native complexity (push, camera, storage)
+   - Hot reload critical for UI iteration
+   - Larger talent pool
+
+2. POSTGRES + DRIZZLE over MongoDB/Firebase
+   - Relational data model (households→members→assignments)
+   - ACID transactions for fairness ledger integrity
+   - Type-safe ORM without hiding SQL
+   - No vendor lock-in
+
+3. FASTIFY over Express/NestJS
+   - Performance matters for mobile
+   - Built-in schema validation
+   - Clean plugin system, no magic
+   - REST over GraphQL (predictable mobile needs)
+
+4. OFFLINE-FIRST with WatermelonDB
+   - Today view must work without internet
+   - Completions queue offline, sync later
+   - Server authoritative for fairness (no client manipulation)
+   - Last-write-wins for most data
+
+5. GREEDY FAIRNESS ALGORITHM over LP/ML
+   - Explainable: "Assigned because lowest load"
+   - Fast: O(n*m) where n=chores, m=members
+   - Testable: Pure functions, deterministic
+   - Good enough > perfect (reduce resentment, not optimize)
+
+6. COMPOSITE EFFORT SCORING
+   - 5 factors: time, unpleasantness, physical, skill, urgency
+   - 1-3 scale inputs (users don't overthink)
+   - Household can tune weights
+   - Not all chores are equal
+
+7. CLERK FOR AUTH
+   - Passwordless, social, email OTP
+   - Good React Native SDK
+   - No password storage = fewer security risks
+
+8. ZUSTAND + REACT QUERY for state
+   - Clear split: UI state vs server state
+   - No Redux boilerplate
+   - No MobX magic
+   - No context re-render hell
+
+MONOREPO STRUCTURE
+------------------
+/apps/mobile         React Native Expo app
+/apps/api            Fastify server
+/packages/shared     Types, constants
+/packages/fairness   Assignment algorithm (shared client/server)
+
+DATA MODEL HIGHLIGHTS
+---------------------
+- Household → Member → Chore → ChoreInstance → Assignment → Completion
+- FairnessLedgerEntry tracks points over rolling 28-day window
+- ChoreInstance separates template from occurrence (edits don't affect history)
+- Completion is immutable (corrections via adjustment entries)
+
+DEFERRED TO V2
+--------------
+- Smart home integrations
+- Real-time collaboration (polling + push for now)
+- Complex permissions beyond admin/member
+- Multi-language support
+- Web app (mobile first = mobile only for v1)
+
+RISKS ACCEPTED
+--------------
+1. WatermelonDB sync complexity - may simplify if bugs arise
+2. Clerk pricing at scale - re-evaluate at 10k users
+3. Fairness algorithm may need tuning based on user feedback
+4. Offline conflicts will happen - need good conflict UI
+
+TESTING STRATEGY
+----------------
+- Fairness engine: 90%+ coverage (bugs = resentment = uninstalls)
+- API: Integration tests on happy paths
+- UI: Pragmatic coverage (expensive, brittle)
+- Tech: Vitest, React Native Testing Library, Supertest
+
+PERFORMANCE TARGETS
+-------------------
+- Today view load: <300ms
+- Chore completion: <500ms (including animation)
+- Assignment calc: <100ms (10 chores, 5 members)
+- Sync after offline: <2s
+
+OPEN QUESTIONS FOR PRODUCT
+--------------------------
+1. Buyout flow - v1 or defer?
+2. Deep clean mode - v1 or defer?
+3. Photo verification - which chores by default?
+4. Fairness window - configurable or hardcoded 28 days?
+
+---
+Generated: Tech Lead Alex
+See ARCHITECTURE.md for full technical spec
+See DESIGN.md for design system spec

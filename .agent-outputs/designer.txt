@@ -1,0 +1,242 @@
+CHOREGENIUS DESIGN DECISIONS
+Designer: Riley
+================================================================================
+
+CORE DESIGN PHILOSOPHY
+--------------------------------------------------------------------------------
+ChoreGenius is NOT a productivity tool. It's a household peace-keeping app that
+happens to manage chores. The design reflects this - warm, approachable, never
+corporate. Users should feel like they're opening a friendly shared notebook,
+not a project management system.
+
+The "pencil doodle" aesthetic isn't just decoration - it serves a purpose:
+- Softens what could be a source of conflict
+- Makes the app feel personal rather than imposing
+- Reduces the psychological barrier to daily use
+- Creates emotional distance between "chore" stress and the app itself
+
+
+KEY DESIGN DECISIONS
+--------------------------------------------------------------------------------
+
+1. COLOR PALETTE: WARM OVER COOL
+
+   Chose cream (#FDF8F3) as the primary background instead of pure white.
+   Paper cream evokes a notebook or journal - something personal and warm.
+
+   The accent colors (Doodle Blue, Sketch Coral, Marker Green) are named like
+   art supplies intentionally. This reinforces the hand-drawn aesthetic at
+   every level, even in code.
+
+   Room colors are muted and differentiated enough to be scannable without
+   creating visual chaos when multiple room types appear together.
+
+
+2. TYPOGRAPHY: DUAL PERSONALITY
+
+   Primary font (Inter) is clean and highly readable - essential for a tool
+   people check quickly throughout the day. No compromises on legibility.
+
+   Accent font (Caveat) is handwritten-style but only used for headers and
+   decorative elements. This creates warmth without sacrificing usability.
+   Never use handwriting fonts for body text - that's a UX trap.
+
+   The type scale is generous. Mobile-first means accounting for:
+   - Glanceable headlines
+   - Comfortable reading at arm's length
+   - Thumb-friendly tap targets derived from text size
+
+
+3. GENEROUS WHITESPACE
+
+   Spacing scale starts at 4px and uses mostly 4px increments (4, 8, 12, 16,
+   20, 24, 32...). This creates rhythm without being rigid.
+
+   Cards have 16px internal padding minimum. Screens have 20px horizontal
+   padding. These are sacred measurements - crowded UI creates stress, and
+   this is an app meant to reduce household stress.
+
+   The Today screen especially needs breathing room. Users glance at it
+   multiple times daily. A cramped chore list feels like nagging.
+
+
+4. SOFT EVERYTHING
+
+   Border radius minimum is 8px. Most cards use 16px. Pill buttons use
+   9999px (full round). No sharp corners anywhere in the core UI.
+
+   Reason: Sharp corners feel aggressive. A chore app already has an uphill
+   battle against user resistance. Soft shapes reduce psychological friction.
+
+   The hand-drawn border effect (wavy/rough SVG filter) is optional but
+   recommended for key cards. It reinforces the sketchbook feel without
+   overdoing it.
+
+
+5. SHADOWS WITH WARMTH
+
+   Shadows use rgba(45, 45, 45, ...) instead of pure black rgba(0, 0, 0, ...).
+   This creates a warmer, less harsh elevation system.
+
+   Five elevation levels is enough. Most UI lives at level 2 (cards, buttons).
+   Modals and sheets go to level 4. Level 5 is reserved for drag states only.
+
+
+6. MOTION AS DELIGHT, NOT DISTRACTION
+
+   Completion animation is the emotional payoff of the whole app. The pencil
+   checkmark that draws itself, the tiny confetti puff - these celebrate the
+   user without going overboard.
+
+   Key principle: animations enhance the moment, then get out of the way.
+   - Card press: 100ms scale + shadow (instant feedback)
+   - Completion: 400ms animation (celebration)
+   - Fairness ring: 400ms smooth update (satisfying)
+   - Loading: Pencil scribble (on-brand, not annoying)
+
+   Reduce motion mode disables ALL animation. Accessibility isn't optional.
+
+
+7. FAIRNESS VISUALIZATION
+
+   The Fairness Ring is critical. It needs to:
+   - Be instantly readable (green = balanced, blue = under, coral = over)
+   - Update smoothly so users see cause and effect
+   - Never feel punitive
+
+   Chose a ring/donut instead of a bar because:
+   - Rings feel more "complete" - there's no end to reach
+   - They work better at small sizes (inline displays)
+   - They're less confrontational than progress bars
+
+   Color thresholds at 10% deviation feel right - tight enough to be meaningful,
+   loose enough that small variations don't trigger anxiety.
+
+
+8. ROOM COLOR SYSTEM
+
+   Each room gets a unique color for scanability. But these needed to:
+   - Work together when multiple rooms appear
+   - Be distinct enough for quick identification
+   - Not create a rainbow mess
+
+   Solution: Colors are muted (not fully saturated) and room tags use 15%
+   opacity backgrounds with full color text. This creates differentiation
+   without visual noise.
+
+
+9. EMPTY STATES AS OPPORTUNITY
+
+   Empty states are not error states. In ChoreGenius:
+   - Empty Today = celebration (you're done!)
+   - Empty Chores = invitation (let's get started!)
+   - Empty Household = welcoming (bring in your people!)
+
+   Each empty state gets a custom doodle illustration with subtle animation.
+   Examples: smiling bucket taking a break, notebook ready for writing.
+   These reinforce brand personality and prevent the app from feeling broken.
+
+
+10. MOBILE-FIRST ERGONOMICS
+
+    Designing for 375px width baseline (iPhone standard).
+
+    Critical measurements:
+    - Touch targets: 48px minimum, 44px absolute minimum
+    - Bottom nav: 64px + safe area
+    - Primary actions in thumb zone (bottom 2/3 of screen)
+    - FAB positioned for right-hand use (20px from right edge)
+
+    The Today screen is THE most important view. Optimized for:
+    - One-handed operation
+    - Glanceable at arm's length
+    - Completion in <2 taps from landing
+
+
+IMPLEMENTATION NOTES FOR DEVELOPERS
+--------------------------------------------------------------------------------
+
+CSS Variables:
+- All design tokens are in src/styles/variables.css
+- Use semantic variables (--color-text-primary) not raw values (#2D2D2D)
+- Dark mode toggles via data-theme="dark" attribute or prefers-color-scheme
+- High contrast mode via data-high-contrast="true"
+
+React Native:
+- These CSS variables can be converted to a theme object
+- Use the exact hex values and spacing numbers
+- Font loading: Inter (Google Fonts), Caveat (Google Fonts)
+
+Typography:
+- Don't use the accent font for anything interactive or body text
+- Headers only: H1, H2, and Display sizes
+- All body text uses the primary font
+
+Animation:
+- Respect prefers-reduced-motion
+- Use the defined easing functions, especially ease-bounce for press states
+- Completion animation is highest priority - make it feel great
+
+
+ACCESSIBILITY NON-NEGOTIABLES
+--------------------------------------------------------------------------------
+
+1. Color is never the only signal
+   - Status badges have icons AND text AND color
+   - Room tags have labels AND color
+   - Fairness ring has number AND color
+
+2. Touch targets >= 44px, prefer 48px
+   - No exceptions
+   - Spacing between targets >= 8px
+
+3. Focus states are visible
+   - 2px blue outline with 2px offset
+   - Works in high contrast mode
+
+4. Reduce motion mode eliminates ALL animation
+   - Including the completion celebration
+   - Fall back to instant state changes
+
+5. Screen reader labels everywhere
+   - Every icon has aria-label
+   - Cards announce full context
+   - Progress announces percentage
+
+
+WHAT I DIDN'T INCLUDE (AND WHY)
+--------------------------------------------------------------------------------
+
+- Complex gamification visuals: The brief explicitly calls out avoiding
+  gamification that encourages cheating or shame. No leaderboards, no streaks,
+  no competitive visualizations.
+
+- Aggressive notification styling: Overdue states are coral, not red. "Nudges"
+  are gentle, not alarming. The design should reduce conflict, not create it.
+
+- Dense information displays: Whitespace is preserved even when showing data.
+  The Insights screen could pack more in, but that would undermine the calm
+  feeling we're going for.
+
+- Pixel-perfect hand-drawn elements: The doodle aesthetic is an accent, not
+  the whole show. Buttons are clean, inputs are standard, cards are readable.
+  The sketchbook vibe comes from texture, borders, and illustrations - not
+  from making everything look literally hand-drawn.
+
+
+FUTURE CONSIDERATIONS
+--------------------------------------------------------------------------------
+
+- Tablet layout: When needed, consider a two-column Today view or split-screen
+  Household management. Keep the same design language.
+
+- Seasonal themes: The paper texture and accent colors could shift seasonally
+  (warmer in winter, brighter in spring) without breaking the system.
+
+- Custom household themes: Allow households to pick an accent color. The
+  system is built to support this - just swap the blue accent.
+
+
+================================================================================
+End of design decisions document.
+Created for ChoreGenius - Making chores delightful.
